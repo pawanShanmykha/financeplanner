@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finance Planner — Understand Money, Build Wealth</title>
+<meta name="description" content="Clear, honest finance advice for everyday Indians. Gold, markets, SIPs, budgeting — explained simply.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,700;0,9..144,900;1,9..144,400&family=Epilogue:wght@300;400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080C0A;
+  --surface: #0F1510;
+  --surface2: #151D16;
+  --green: #22C55E;
+  --green-dim: #16A34A;
+  --green-muted: rgba(34,197,94,0.08);
+  --gold: #F59E0B;
+  --gold-muted: rgba(245,158,11,0.08);
+  --text: #E8F0EA;
+  --muted: #6B7D6E;
+  --border: rgba(34,197,94,0.1);
+  --border2: rgba(255,255,255,0.05);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Epilogue', sans-serif;
+  font-weight: 300;
+  line-height: 1.7;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* Custom cursor */
+.cursor {
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.15s, width 0.2s, height 0.2s;
+  transform: translate(-50%, -50%);
+}
+
+.cursor-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(34,197,94,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.4s cubic-bezier(0.23,1,0.32,1), width 0.3s, height 0.3s;
+  transform: translate(-50%, -50%);
+}
+
+body:has(a:hover) .cursor { transform: translate(-50%,-50%) scale(2.5); background: var(--gold); }
+body:has(a:hover) .cursor-ring { width: 48px; height: 48px; border-color: rgba(245,158,11,0.3); }
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 100; opacity: 0.5;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 50;
+  padding: 20px 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid transparent;
+  transition: all 0.3s;
+  backdrop-filter: blur(0px);
+}
+
+nav.scrolled {
+  background: rgba(8,12,10,0.9);
+  border-color: var(--border);
+  backdrop-filter: blur(20px);
+}
+
+.nav-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--text);
+  text-decoration: none;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.nav-logo span {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--green);
+  border-radius: 50%;
+  animation: blink 2s ease-in-out infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+.nav-links {
+  display: flex; gap: 32px; list-style: none;
+}
+
+.nav-links a {
+  font-family: 'Fira Code', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  text-decoration: none;
+  letter-spacing: 1px;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover { color: var(--green); }
+
+.nav-cta {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  padding: 8px 20px;
+  border: 1px solid var(--green);
+  color: var(--green);
+  text-decoration: none;
+  transition: all 0.2s;
+}
+
+.nav-cta:hover { background: var(--green); color: var(--bg); }
+
+/* HERO */
+.hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 48px 80px;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 70% 40%, rgba(34,197,94,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(245,158,11,0.04) 0%, transparent 50%);
+}
+
+/* Animated grid */
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(34,197,94,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,197,94,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 80%);
+}
+
+.hero-ticker {
+  position: absolute;
+  top: 120px; right: 48px;
+  display: flex; flex-direction: column; gap: 12px;
+  animation: fadeSlideIn 1s ease 0.5s both;
+}
+
+@keyframes fadeSlideIn { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+
+.ticker-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 12px;
+  min-width: 200px;
+}
+
+.ticker-card .t-label { font-family:'Fira Code',monospace; font-size:10px; letter-spacing:2px; color:var(--muted); }
+.ticker-card .t-val { font-family:'Fira Code',monospace; font-size:14px; font-weight:500; }
+.ticker-card .t-chg { font-family:'Fira Code',monospace; font-size:10px; margin-left:auto; }
+.up { color: var(--green); }
+.dn { color: #EF4444; }
+
+.hero-eyebrow {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 4px;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 24px;
+  animation: fadeUp 0.8s ease both;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.hero-eyebrow::before {
+  content: '';
+  width: 32px; height: 1px;
+  background: var(--green);
+}
+
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+.hero h1 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(52px, 8vw, 110px);
+  font-weight: 900;
+  line-height: 0.95;
+  letter-spacing: -3px;
+  max-width: 900px;
+  animation: fadeUp 0.8s ease 0.1s both;
+}
+
+.hero h1 .line2 {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--green);
+  display: block;
+}
+
+.hero h1 .line3 {
+  display: block;
+  color: var(--muted);
+  font-size: 0.6em;
+  font-weight: 300;
+  letter-spacing: -1px;
+  margin-top: 16px;
+}
+
+.hero-sub {
+  margin-top: 40px;
+  font-size: 16px;
+  color: var(--muted);
+  max-width: 480px;
+  animation: fadeUp 0.8s ease 0.2s both;
+  line-height: 1.8;
+}
+
+.hero-actions {
+  margin-top: 40px;
+  display: flex; gap: 16px; align-items: center;
+  animation: fadeUp 0.8s ease 0.3s both;
+}
+
+.btn-primary {
+  font-family: 'Fira Code', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 16px 32px;
+  background: var(--green);
+  color: var(--bg);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-primary:hover { background: #16A34A; transform: translateY(-2px); }
+
+.btn-ghost {
+  font-family: 'Fira Code', monospace;
+  font-size: 12px;
+  letter-spacing: 2px;
+  padding: 16px 32px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  text-decoration: none;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.btn-ghost:hover { border-color: var(--green); color: var(--green); }
+
+.hero-scroll {
+  position: absolute;
+  bottom: 40px; right: 48px;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--muted);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+  display: flex; align-items: center; gap: 12px;
+  animation: fadeUp 1s ease 0.5s both;
+}
+
+.hero-scroll::before {
+  content: '';
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(var(--green), transparent);
+  animation: scrollLine 2s ease-in-out infinite;
+}
+
+@keyframes scrollLine { 0%,100%{transform:scaleY(1)} 50%{transform:scaleY(0.5)} }
+
+/* STATS BAR */
+.stats-bar {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  padding: 24px 48px;
+  display: flex; gap: 0;
+  overflow-x: auto;
+}
+
+.stat-item {
+  flex: 1;
+  min-width: 160px;
+  padding: 0 32px;
+  border-right: 1px solid var(--border2);
+  display: flex; flex-direction: column; gap: 4px;
+}
+
+.stat-item:first-child { padding-left: 0; }
+.stat-item:last-child { border-right: none; }
+
+.stat-num {
+  font-family: 'Fraunces', serif;
+  font-size: 28px;
+  font-weight: 900;
+  color: var(--green);
+}
+
+.stat-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* SECTIONS */
+.section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 48px;
+}
+
+.section-tag {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+
+.section-tag::before {
+  content: '';
+  width: 20px; height: 1px;
+  background: var(--green);
+}
+
+.section h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 900;
+  letter-spacing: -2px;
+  line-height: 1;
+  margin-bottom: 16px;
+}
+
+.section h2 em {
+  font-style: italic;
+  font-weight: 300;
+  color: var(--green);
+}
+
+.section-desc {
+  font-size: 15px;
+  color: var(--muted);
+  max-width: 500px;
+  margin-bottom: 56px;
+}
+
+/* BLOG GRID */
+.blog-featured {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  margin-bottom: 1px;
+}
+
+.blog-grid-bottom {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+}
+
+.blog-card {
+  background: var(--surface);
+  padding: 36px;
+  cursor: pointer;
+  transition: background 0.3s;
+  position: relative;
+  overflow: hidden;
+  text-decoration: none;
+  display: block;
+  color: inherit;
+}
+
+.blog-card::before {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--green);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+.blog-card:hover { background: var(--surface2); }
+.blog-card:hover::before { transform: scaleX(1); }
+
+.blog-card.featured { padding: 48px; }
+
+.card-tag {
+  font-family: 'Fira Code', monospace;
+  font-size: 9px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+  display: inline-block;
+  margin-bottom: 20px;
+}
+
+.tag-markets { background: rgba(34,197,94,0.1); color: var(--green); border: 1px solid rgba(34,197,94,0.2); }
+.tag-gold { background: rgba(245,158,11,0.1); color: var(--gold); border: 1px solid rgba(245,158,11,0.2); }
+.tag-mf { background: rgba(99,102,241,0.1); color: #818CF8; border: 1px solid rgba(99,102,241,0.2); }
+.tag-basic { background: rgba(236,72,153,0.1); color: #F472B6; border: 1px solid rgba(236,72,153,0.2); }
+.tag-tax { background: rgba(20,184,166,0.1); color: #2DD4BF; border: 1px solid rgba(20,184,166,0.2); }
+
+.blog-card h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+  margin-bottom: 12px;
+  transition: color 0.2s;
+}
+
+.blog-card.featured h3 { font-size: clamp(22px, 3vw, 32px); }
+.blog-card h3 { font-size: clamp(16px, 2vw, 20px); }
+.blog-card:hover h3 { color: var(--green); }
+
+.blog-card p {
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.card-meta {
+  display: flex; align-items: center; gap: 16px;
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+.card-meta span { display: flex; align-items: center; gap: 6px; }
+
+.read-more {
+  margin-left: auto;
+  color: var(--green);
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+
+.blog-card:hover .read-more { transform: translateX(4px); }
+
+/* CATEGORIES */
+.category-strip {
+  display: flex; gap: 12px; flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+
+.cat-btn {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  padding: 10px 20px;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  background: none;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.cat-btn:hover, .cat-btn.active {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-muted);
+}
+
+/* NEWSLETTER */
+.newsletter {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 64px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: center;
+  margin: 0 48px;
+  position: relative;
+  overflow: hidden;
+}
+
+.newsletter::before {
+  content: '₹';
+  position: absolute;
+  right: -40px; top: 50%;
+  transform: translateY(-50%);
+  font-family: 'Fraunces', serif;
+  font-size: 300px;
+  font-weight: 900;
+  color: rgba(34,197,94,0.03);
+  line-height: 1;
+}
+
+.newsletter h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  margin-bottom: 16px;
+}
+
+.newsletter h2 em { font-style: italic; font-weight: 300; color: var(--green); }
+.newsletter p { font-size: 14px; color: var(--muted); line-height: 1.8; }
+
+.newsletter-form { display: flex; flex-direction: column; gap: 12px; }
+
+.newsletter-form input {
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  padding: 16px 20px;
+  color: var(--text);
+  font-family: 'Epilogue', sans-serif;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+
+.newsletter-form input:focus { border-color: var(--green); }
+.newsletter-form input::placeholder { color: var(--muted); }
+
+.newsletter-form button {
+  font-family: 'Fira Code', monospace;
+  font-size: 12px;
+  letter-spacing: 3px;
+  padding: 16px;
+  background: var(--green);
+  color: var(--bg);
+  border: none;
+  cursor: pointer;
+  font-weight: 500;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+
+.newsletter-form button:hover { background: #16A34A; }
+
+.form-note {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  color: var(--muted);
+}
+
+/* ABOUT STRIP */
+.about-strip {
+  padding: 80px 48px;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-label {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 4px;
+  color: var(--green);
+  text-transform: uppercase;
+  margin-bottom: 20px;
+}
+
+.about-num {
+  font-family: 'Fraunces', serif;
+  font-size: 100px;
+  font-weight: 900;
+  color: rgba(34,197,94,0.1);
+  line-height: 1;
+  letter-spacing: -4px;
+}
+
+.about-strip h2 {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(28px, 4vw, 44px);
+  font-weight: 900;
+  letter-spacing: -1px;
+  line-height: 1.15;
+  margin-bottom: 24px;
+}
+
+.about-strip h2 em { font-style: italic; font-weight: 300; color: var(--green); }
+.about-strip p { font-size: 15px; color: var(--muted); line-height: 1.9; margin-bottom: 16px; }
+.about-strip p strong { color: var(--text); font-weight: 500; }
+
+/* FOOTER */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 48px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.footer-logo {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.footer-links {
+  display: flex; gap: 32px; list-style: none;
+}
+
+.footer-links a {
+  font-family: 'Fira Code', monospace;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.footer-links a:hover { color: var(--green); }
+
+.footer-copy {
+  font-family: 'Fira Code', monospace;
+  font-size: 10px;
+  letter-spacing: 2px;
+  color: var(--muted);
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 20px 24px; }
+  .nav-links { display: none; }
+  .hero { padding: 0 24px 60px; }
+  .hero-ticker { display: none; }
+  .stats-bar { padding: 24px; }
+  .section { padding: 60px 24px; }
+  .blog-featured { grid-template-columns: 1fr; }
+  .blog-grid-bottom { grid-template-columns: 1fr; }
+  .newsletter { grid-template-columns: 1fr; padding: 40px 24px; margin: 0 24px; }
+  .about-strip { grid-template-columns: 1fr; padding: 60px 24px; gap: 0; }
+  .about-num { font-size: 60px; }
+  footer { padding: 32px 24px; flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo"><span></span> Finance Planner</a>
+  <ul class="nav-links">
+    <li><a href="#blog">Articles</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#newsletter">Newsletter</a></li>
+  </ul>
+  <a href="#newsletter" class="nav-cta">Subscribe →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-ticker">
+    <div class="ticker-card">
+      <div>
+        <div class="t-label">Nifty 50</div>
+        <div class="t-val up">24,481</div>
+      </div>
+      <div class="t-chg dn">▼ 1.55%</div>
+    </div>
+    <div class="ticker-card">
+      <div>
+        <div class="t-label">Gold 10g</div>
+        <div class="t-val up">₹1,64,510</div>
+      </div>
+      <div class="t-chg up">▲ ATH</div>
+    </div>
+    <div class="ticker-card">
+      <div>
+        <div class="t-label">Repo Rate</div>
+        <div class="t-val">5.25%</div>
+      </div>
+      <div class="t-chg up">↓ Easing</div>
+    </div>
+    <div class="ticker-card">
+      <div>
+        <div class="t-label">USD / INR</div>
+        <div class="t-val dn">₹86.40</div>
+      </div>
+      <div class="t-chg dn">▼ Weak</div>
+    </div>
+  </div>
+
+  <div class="hero-eyebrow">Finance Planner · India</div>
+
+  <h1>
+    Money doesn't
+    <em>have to be</em>
+    <span class="line3">complicated. We make it simple.</span>
+  </h1>
+
+  <p class="hero-sub">Clear, honest finance writing for everyday Indians. Gold, SIPs, bonds, budgeting — explained without the jargon or the fear.</p>
+
+  <div class="hero-actions">
+    <a href="#blog" class="btn-primary">Read Articles</a>
+    <a href="#about" class="btn-ghost">About This Blog</a>
+  </div>
+
+  <div class="hero-scroll">Scroll</div>
+</section>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-num">24+</div>
+    <div class="stat-label">Articles Published</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">5 min</div>
+    <div class="stat-label">Avg. Read Time</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">₹0</div>
+    <div class="stat-label">Cost to Read</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">India</div>
+    <div class="stat-label">Based & Focused</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-num">Weekly</div>
+    <div class="stat-label">New Articles</div>
+  </div>
+</div>
+
+<!-- BLOG SECTION -->
+<section class="section" id="blog">
+  <div class="section-tag">Latest Articles</div>
+  <h2>What we've been<br><em>writing about</em></h2>
+  <p class="section-desc">From gold to SIPs to understanding your salary slip — we cover it all, simply.</p>
+
+  <div class="category-strip">
+    <button class="cat-btn active">All</button>
+    <button class="cat-btn">Markets</button>
+    <button class="cat-btn">Gold</button>
+    <button class="cat-btn">Mutual Funds</button>
+    <button class="cat-btn">Tax</button>
+    <button class="cat-btn">Basics</button>
+  </div>
+
+  <div class="blog-featured">
+    <a class="blog-card featured" href="#">
+      <span class="card-tag tag-markets">Markets</span>
+      <h3>Why the Nifty is falling while India's economy is growing — and what you should do about it</h3>
+      <p>FIIs are selling, midcaps are expensive, and the Sensex is off its highs. But India's GDP is at 7.4% and inflation is at a decade low. We explain the contradiction — and the opportunity hiding inside it.</p>
+      <div class="card-meta">
+        <span>📅 5 March 2026</span>
+        <span>⏱ 8 min read</span>
+        <span class="read-more">→</span>
+      </div>
+    </a>
+    <a class="blog-card" href="#">
+      <span class="card-tag tag-gold">Gold</span>
+      <h3>Gold just hit ₹1,64,510 per 10g. Is it too late to buy?</h3>
+      <p>Gold is near all-time highs globally. Here's our breakdown of whether to buy now, wait for a dip, or switch to Sovereign Gold Bonds instead.</p>
+      <div class="card-meta">
+        <span>📅 3 March 2026</span>
+        <span>⏱ 6 min read</span>
+        <span class="read-more">→</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="blog-grid-bottom">
+    <a class="blog-card" href="#">
+      <span class="card-tag tag-mf">Mutual Funds</span>
+      <h3>The one mutual fund mistake every Indian beginner makes</h3>
+      <p>Choosing Regular plans over Direct plans costs you lakhs over a decade. Here's the math and how to fix it today.</p>
+      <div class="card-meta">
+        <span>📅 28 Feb 2026</span>
+        <span>⏱ 5 min read</span>
+        <span class="read-more">→</span>
+      </div>
+    </a>
+    <a class="blog-card" href="#">
+      <span class="card-tag tag-basic">Basics</span>
+      <h3>Gold vs Dollar vs Rupee: The triangle every Indian investor must understand</h3>
+      <p>Why does Indian gold price behave differently from global gold? The answer lies in the currency triangle — explained simply.</p>
+      <div class="card-meta">
+        <span>📅 20 Feb 2026</span>
+        <span>⏱ 7 min read</span>
+        <span class="read-more">→</span>
+      </div>
+    </a>
+    <a class="blog-card" href="#">
+      <span class="card-tag tag-tax">Tax</span>
+      <h3>How to save ₹46,800 in taxes this year legally — the complete FY26 guide</h3>
+      <p>80C, 80D, NPS, HRA — all the deductions most salaried Indians miss. A checklist you can use before March 31st.</p>
+      <div class="card-meta">
+        <span>📅 15 Feb 2026</span>
+        <span>⏱ 10 min read</span>
+        <span class="read-more">→</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<div class="newsletter" id="newsletter">
+  <div>
+    <h2>Get smarter about<br>money <em>every week</em></h2>
+    <p>One email, every Sunday. Market update, one actionable tip, and one thing to watch. No spam, no selling products, no conflict of interest. Just honest finance writing.</p>
+  </div>
+  <div>
+    <div class="newsletter-form">
+      <input type="text" placeholder="Your name">
+      <input type="email" placeholder="your@email.com">
+      <button type="button">Subscribe — It's Free →</button>
+      <div class="form-note">// No spam · Unsubscribe anytime · 100% free</div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<div class="about-strip" id="about">
+  <div>
+    <div class="about-label">About This Blog</div>
+    <div class="about-num">FP</div>
+  </div>
+  <div>
+    <h2>Finance writing that<br>actually <em>respects</em> you</h2>
+    <p>Most finance content in India is either too technical, trying to sell you something, or written for someone who already knows everything. <strong>Finance Planner is different.</strong></p>
+    <p>We write for the person who wants to understand money — not just be told what to do. We explain the <em>why</em> behind every concept. Why does gold rise when the dollar falls? Why do SIPs work better than lumpsum in volatile markets? Why is your FD actually losing money in real terms?</p>
+    <p>Based in <strong>Bengaluru</strong>. Writing for all of India. Independent, ad-free, and built to help you build real wealth.</p>
+    <br>
+    <a href="#newsletter" class="btn-primary">Join the Newsletter →</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <a href="#" class="footer-logo">Finance Planner</a>
+  <ul class="footer-links">
+    <li><a href="#blog">Articles</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#newsletter">Newsletter</a></li>
+  </ul>
+  <div class="footer-copy">© 2026 · financeplanner.ai · Bengaluru, India</div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Nav scroll
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 50);
+  });
+
+  // Category filter buttons
+  document.querySelectorAll('.cat-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Newsletter button feedback
+  document.querySelector('.newsletter-form button').addEventListener('click', function() {
+    const email = document.querySelector('.newsletter-form input[type="email"]').value;
+    if (email) {
+      this.textContent = '✓ You\'re subscribed!';
+      this.style.background = '#16A34A';
+    } else {
+      this.textContent = 'Please enter your email';
+      this.style.background = '#EF4444';
+      setTimeout(() => {
+        this.textContent = 'Subscribe — It\'s Free →';
+        this.style.background = '';
+      }, 2000);
+    }
+  });
+</script>
+</body>
+</html>
